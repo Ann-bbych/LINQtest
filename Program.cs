@@ -22,6 +22,10 @@ GetAllNames(clinic);
 // 5
 GetVisitDates(clinic);
 
+// 6
+GetMonthlyStats(clinic);
+
+
 void GetDoctors(ClinicContext clinic, string specialty)
 {
     var result = clinic.doctors
@@ -122,5 +126,29 @@ void GetVisitDates(ClinicContext clinic)
         Console.WriteLine($"{p.id}: {p.name}: " +
             $"{p.first?.ToString("dd.MM.yyyy") ?? "-"}, " +
             $"{p.last?.ToString("dd.MM.yyyy") ?? "-"}");
+    }
+}
+
+void GetMonthlyStats(ClinicContext clinic)
+{
+    var result = clinic.appointments
+        .GroupBy(a => new
+        {
+            a.appointment_date.Year,
+            a.appointment_date.Month
+        })
+        .Select(g => new
+        {
+            g.Key.Year,
+            g.Key.Month,
+            count = g.Count(),
+            total = g.Sum(a => a.cost)
+        })
+        .OrderByDescending(g => g.total);
+
+    foreach (var g in result)
+    {
+        Console.WriteLine($"{g.Month:D2}.{g.Year}: " +
+            $"Count = {g.count}, Total = {g.total:F2}");
     }
 }
