@@ -19,6 +19,9 @@ GetDoctorStats(clinic);
 // 4
 GetAllNames(clinic);
 
+// 5
+GetVisitDates(clinic);
+
 void GetDoctors(ClinicContext clinic, string specialty)
 {
     var result = clinic.doctors
@@ -99,3 +102,25 @@ void GetAllNames(ClinicContext clinic)
     }
 }
 
+void GetVisitDates(ClinicContext clinic)
+{
+    var result = clinic.patients
+        .Select(p => new
+        {
+            p.id,
+            p.name,
+            first = clinic.appointments
+                .Where(a => a.patient_id == p.id)
+                .Min(a => (DateTime?)a.appointment_date),
+            last = clinic.appointments
+                .Where(a => a.patient_id == p.id)
+                .Max(a => (DateTime?)a.appointment_date)
+        });
+
+    foreach (var p in result)
+    {
+        Console.WriteLine($"{p.id}: {p.name}: " +
+            $"{p.first?.ToString("dd.MM.yyyy") ?? "-"}, " +
+            $"{p.last?.ToString("dd.MM.yyyy") ?? "-"}");
+    }
+}
