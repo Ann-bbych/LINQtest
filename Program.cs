@@ -16,6 +16,9 @@ foreach (KeyValuePair<int, int> p in visits)
 // 3
 GetDoctorStats(clinic);
 
+// 4
+GetAllNames(clinic);
+
 void GetDoctors(ClinicContext clinic, string specialty)
 {
     var result = clinic.doctors
@@ -77,6 +80,22 @@ void GetDoctorStats(ClinicContext clinic)
             $"Avg = {d.avg?.ToString("F2") ?? "-"}, " +
             $"Min = {d.min?.ToString("F2") ?? "-"}, " +
             $"Max = {d.max?.ToString("F2") ?? "-"}");
+    }
+}
+
+void GetAllNames(ClinicContext clinic)
+{
+    IEnumerable<string> result = clinic.doctors
+        .Select(d => d.name)
+        .Concat(clinic.patients
+            .Select(p => p.name))
+        .AsEnumerable()
+        .OrderBy(name => name, StringComparer.Create(
+            new System.Globalization.CultureInfo("uk-UA"), false));
+
+    foreach (string name in result)
+    {
+        Console.WriteLine(name);
     }
 }
 
