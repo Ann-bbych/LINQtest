@@ -13,6 +13,9 @@ foreach (KeyValuePair<int, int> p in visits)
     Console.WriteLine($"Patient ID: {p.Key}, Visits: {p.Value}");
 }
 
+// 3
+GetDoctorStats(clinic);
+
 void GetDoctors(ClinicContext clinic, string specialty)
 {
     var result = clinic.doctors
@@ -47,3 +50,33 @@ Dictionary<int, int> GetPatientVisits(ClinicContext clinic, int year)
         })
         .ToDictionary(p => p.id, p => p.count);
 }
+
+void GetDoctorStats(ClinicContext clinic)
+{
+    var result = clinic.doctors
+        .Select(d => new
+        {
+            d.name,
+            sum = clinic.appointments
+                .Where(a => a.doctor_id == d.id)
+                .Sum(a => a.cost),
+            avg = clinic.appointments
+                .Where(a => a.doctor_id == d.id)
+                .Average(a => a.cost),
+            min = clinic.appointments
+                .Where(a => a.doctor_id == d.id)
+                .Min(a => a.cost),
+            max = clinic.appointments
+                .Where(a => a.doctor_id == d.id)
+                .Max(a => a.cost)
+        });
+
+    foreach (var d in result)
+    {
+        Console.WriteLine($"{d.name}: Sum = {d.sum:F2}, " +
+            $"Avg = {d.avg?.ToString("F2") ?? "-"}, " +
+            $"Min = {d.min?.ToString("F2") ?? "-"}, " +
+            $"Max = {d.max?.ToString("F2") ?? "-"}");
+    }
+}
+
