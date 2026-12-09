@@ -6,11 +6,9 @@ using ClinicContext clinic = new ClinicContext();
 GetDoctors(clinic, "терапевт");
 
 // 2
-Dictionary<int, int> visits = GetPatientVisits(clinic, 1996);
-
-foreach (KeyValuePair<int, int> p in visits)
+foreach (KeyValuePair<int, int> p in GetPatientVisits(clinic, 1996))
 {
-    Console.WriteLine($"Patient ID: {p.Key}, Visits: {p.Value}");
+    Console.WriteLine($"{p.Key}: {p.Value}");
 }
 
 // 3
@@ -31,6 +29,8 @@ GetPatientsBySpecialty(clinic);
 // 8
 Console.WriteLine(GetExpensiveVisits(clinic, 1000m));
 
+
+// 1
 void GetDoctors(ClinicContext clinic, string specialty)
 {
     var result = clinic.doctors
@@ -53,7 +53,10 @@ void GetDoctors(ClinicContext clinic, string specialty)
     }
 }
 
-Dictionary<int, int> GetPatientVisits(ClinicContext clinic, int year)
+
+
+// 2
+Dictionary<int, int> GetPatientVisits(ClinicContext clinic, short year)
 {
     return clinic.patients
         .Where(p => p.birth_year > year)
@@ -66,6 +69,9 @@ Dictionary<int, int> GetPatientVisits(ClinicContext clinic, int year)
         .ToDictionary(p => p.id, p => p.count);
 }
 
+
+
+// 3
 void GetDoctorStats(ClinicContext clinic)
 {
     var result = clinic.doctors
@@ -95,6 +101,9 @@ void GetDoctorStats(ClinicContext clinic)
     }
 }
 
+
+
+// 4
 void GetAllNames(ClinicContext clinic)
 {
     IEnumerable<string> result = clinic.doctors
@@ -111,6 +120,9 @@ void GetAllNames(ClinicContext clinic)
     }
 }
 
+
+
+// 5
 void GetVisitDates(ClinicContext clinic)
 {
     var result = clinic.patients
@@ -134,6 +146,9 @@ void GetVisitDates(ClinicContext clinic)
     }
 }
 
+
+
+// 6
 void GetMonthlyStats(ClinicContext clinic)
 {
     var result = clinic.appointments
@@ -158,6 +173,9 @@ void GetMonthlyStats(ClinicContext clinic)
     }
 }
 
+
+
+// 7
 void GetPatientsBySpecialty(ClinicContext clinic)
 {
     var visits = clinic.appointments
@@ -192,6 +210,8 @@ void GetPatientsBySpecialty(ClinicContext clinic)
     }
 }
 
+
+// 8
 string GetExpensiveVisits(ClinicContext clinic, decimal price)
 {
     IQueryable<appointments> query = clinic.appointments
