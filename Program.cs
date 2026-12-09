@@ -25,6 +25,11 @@ GetVisitDates(clinic);
 // 6
 GetMonthlyStats(clinic);
 
+// 7
+GetPatientsBySpecialty(clinic);
+
+// 8
+Console.WriteLine(GetExpensiveVisits(clinic, 1000m));
 
 void GetDoctors(ClinicContext clinic, string specialty)
 {
@@ -151,4 +156,56 @@ void GetMonthlyStats(ClinicContext clinic)
         Console.WriteLine($"{g.Month:D2}.{g.Year}: " +
             $"Count = {g.count}, Total = {g.total:F2}");
     }
+}
+
+void GetPatientsBySpecialty(ClinicContext clinic)
+{
+    var visits = clinic.appointments
+        .Join(
+            clinic.doctors,
+            a => a.doctor_id,
+            d => d.id,
+            (a, d) => new { a.patient_id, d.specialty });
+
+    IQueryable<int> therapists = visits
+        .Where(v => v.specialty == "терапевт")
+        .Select(v => v.patient_id);
+
+    IQueryable<int> surgeons = visits
+        .Where(v => v.specialty == "хірург")
+        .Select(v => v.patient_id);
+
+    IQueryable<int> ophthalmologists = visits
+        .Where(v => v.specialty == "офтальмолог")
+        .Select(v => v.patient_id);
+
+    IQueryable<int> ids = therapists
+        .Intersect(surgeons)
+        .Except(ophthalmologists);
+
+    IQueryable<patients> result = clinic.patients
+        .Where(p => ids.Contains(p.id));
+
+    foreach (patients p in result)
+    {
+        Console.WriteLine($"{p.id}: {p.name}");
+    }
+}
+
+string GetExpensiveVisits(ClinicContext clinic, decimal price)
+{
+    IQueryable<appointments> query = clinic.appointments
+        .Where(a => a.cost > price);
+
+    decimal total = query.Sum(a => a.cost) ?? 0m;
+
+    List<string> visits = query
+        .Select(a => new { a.id, a.cost })
+        .AsEnumerable()
+        .Select(a => $"Visit {a.id}: {a.cost:F2}")
+        .ToList();
+
+    visits.Add($"Total: {total:F2}");
+
+    return string.Join("; ", visits);
 }
